@@ -144,12 +144,13 @@ class MainWindow(QMainWindow):
         self.__file_path = ""
         self.__set_title()
 
-    def __save(self):
-        if (not self.__file_path):
-            self.__save_as()
+    def __save(self) -> bool:
+        if not self.__file_path:
+            return self.__save_as()
         else:
             try:
                 self.__io_controller.save_graph(self.__file_path)
+                return True
             except Exception:
                 logger.exception("Exception while saving to path: %s",
                                  self.__file_path)
@@ -157,8 +158,9 @@ class MainWindow(QMainWindow):
                     QCoreApplication.translate("main_window",
                                                "Error while saving file."
                                                " See log for details"))
+                return False
 
-    def __save_as(self):
+    def __save_as(self) -> bool:
         dialog = QFileDialog()
         dialog.setDefaultSuffix(".sfg")
 
@@ -173,13 +175,15 @@ class MainWindow(QMainWindow):
                 self.__io_controller.save_graph(result[0])
                 self.__file_path = result[0]
                 self.__set_title()
+                return True
             except Exception:
                 logger.exception("Exception while saving to path: %s",
-                                 self.__file_path)
+                                 result[0])
                 self.__show_error(
                     QCoreApplication.translate("main_window",
                                                "Error while saving file."
                                                " See log for details"))
+        return False
 
     def __select_all(self):
         # Trigger select all on graph field
@@ -222,28 +226,19 @@ class MainWindow(QMainWindow):
 
     def __ask_for_continue_if_unsaved_changes(self):
         if not self.__command_handler.can_undo.get():
-            # Continue. There are no unsaved changes.
             return True
-        else:
-            # Ask if the user wants to discard unsaved changes
-            box = QMessageBox()
-            box.setStandardButtons(
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-            no_button = box.button(QMessageBox.StandardButton.No)
-            box.setDefaultButton(no_button)
-            box.setWindowTitle(QCoreApplication.translate(
-                "main_window", "Unsaved changes"))
-            box.setText(QCoreApplication.translate(
-                "main_window",
-                "Do you want to discard your unsaved changes?"))
-            box.setIcon(box.Icon.Question)
-            response = box.exec()
 
-            if (response == QMessageBox.StandardButton.Yes):
-                # User wants to continue
-                return True
-            else:
-                return False
+        buttons = QMessageBox.StandardButton
+        response = QMessageBox.question(
+            self,
+            QCoreApplication.translate("main_window", "Unsaved changes"),
+            QCoreApplication.translate(
+                "main_window", "Do you want to save your changes?"),
+            buttons.Save | buttons.Discard | buttons.Cancel,
+            buttons.Cancel)
+        if response == buttons.Save:
+            return self.__save()
+        return response == buttons.Discard
 
     def __set_title(self):
         # Set window title

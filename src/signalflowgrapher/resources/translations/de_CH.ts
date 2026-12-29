@@ -389,8 +389,8 @@
     </message>
     <message>
         <location filename="../../gui/main_window.py" line="178"/>
-        <source>Do you really want to continue without saving changes?</source>
-        <translation>Möchten Sie wirklich fortfahren ohne die Änderungen zu speichern?</translation>
+        <source>Do you want to save your changes?</source>
+        <translation>Möchten Sie Ihre Änderungen speichern?</translation>
     </message>
     <message>
         <location filename="../../gui/main_window.py" line="196"/>
